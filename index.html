@@ -1,0 +1,1394 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Arias Trámites: pide tu constancia de situación fiscal, convierte o edita tu PDF y otros trámites por chat. Sin WhatsApp y sin crear cuenta." />
+    <link rel="icon" href="data:," />
+    <title>Arias Trámites — Pedidos por chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #050807; --bg-2: #081009; --surface: #0c140e; --surface-3: #16241a;
+        --ink: #eafff1; --muted: #a4bdaa; --faint: #7d9484; --line: #1e3325;
+        --green: #1fce62; --green-strong: #17a34d; --green-ink: #04150a; --green-soft: #0f2c19;
+        --readout-bg: #03130a; --readout-ink: #4dff8f;
+        --warn-bg: #2a2207; --warn-ink: #ffd95e; --warn-line: #554a12;
+        --danger: #ff8a80; --radius: 18px;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+      body {
+        margin: 0; background: var(--bg); color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      h1, h2, h3 { font-family: "Archivo", system-ui, sans-serif; letter-spacing: -0.015em; }
+      a { color: var(--green); }
+      button, input, select, textarea { font: inherit; }
+      :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+      .hero {
+        background:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px), var(--bg-2);
+        background-size: 56px 56px, 56px 56px, auto; background-position: center top;
+        border-bottom: 1px solid var(--line); position: relative;
+      }
+      .hero::after {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: linear-gradient(180deg, rgba(5,8,7,0.25), var(--bg) 96%);
+      }
+      .hero-inner { position: relative; z-index: 1; padding: 34px 0 30px; }
+      .hero-grid { display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 28px; align-items: center; }
+      .wa-notice {
+        display: flex; gap: 10px; align-items: flex-start;
+        background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink);
+        border-radius: 14px; padding: 11px 14px; font-size: 0.95rem; margin-bottom: 20px;
+      }
+      .wa-notice svg { flex: none; margin-top: 2px; }
+      .wa-notice strong { color: #ffe89a; }
+      .brand { font-family: "Archivo", sans-serif; font-weight: 900; letter-spacing: 0.14em; color: var(--green); font-size: 0.95rem; margin: 0 0 10px; }
+      h1 { font-size: clamp(2rem, 6.2vw, 3.4rem); line-height: 1.04; margin: 0 0 14px; font-weight: 900; }
+      h1 .accent { color: var(--green); }
+      .hero-sub { color: var(--muted); font-size: 1.08rem; margin: 0 0 22px; max-width: 34rem; }
+      .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+      .btn {
+        appearance: none; border: 0; cursor: pointer; font-weight: 800; border-radius: 14px;
+        padding: 15px 24px; min-height: 54px; font-size: 1.05rem;
+        display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
+      }
+      .btn-main { background: var(--green); color: var(--green-ink); }
+      .btn-main:hover { background: #35e173; }
+      .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+      .btn-ghost:hover { border-color: var(--green); }
+      .hero-note { color: var(--faint); font-size: 0.92rem; margin: 14px 0 0; }
+      .horario-pill {
+        display: inline-flex; align-items: center; gap: 8px; margin-top: 14px;
+        background: var(--green-soft); color: #b9f4cd; border: 1px solid var(--line);
+        border-radius: 999px; padding: 8px 14px; font-size: 0.94rem; font-weight: 700;
+      }
+
+      .readout {
+        background: var(--readout-bg); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 18px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      }
+      .readout-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+      .dot { width: 13px; height: 13px; border-radius: 50%; background: #5a6e60; flex: none; }
+      .dot.on { background: var(--readout-ink); box-shadow: 0 0 12px var(--readout-ink); }
+      .dot.wait { background: #ffcf4d; box-shadow: 0 0 10px #ffcf4d; }
+      .readout-id { color: var(--readout-ink); font-size: 1.06rem; font-weight: 700; letter-spacing: 0.03em; }
+      .readout-state { font-family: system-ui, sans-serif; font-size: 1.28rem; font-weight: 800; margin: 0 0 4px; }
+      .readout-desc { font-family: system-ui, sans-serif; color: var(--muted); font-size: 0.96rem; margin: 0; }
+      .readout-meta { color: var(--faint); font-size: 0.82rem; margin-top: 14px; letter-spacing: 0.06em; }
+      .readout-horario { font-family: system-ui, sans-serif; color: #b9f4cd; font-size: 0.94rem; margin: 12px 0 0; font-weight: 700; }
+
+      section.block { padding: 34px 0 6px; }
+      .block h2 { font-size: clamp(1.45rem, 4.5vw, 2rem); margin: 0 0 6px; font-weight: 800; }
+      .block .lead { color: var(--muted); margin: 0 0 18px; max-width: 42rem; }
+      .services { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+      .service { display: flex; align-items: center; gap: 16px; padding: 18px; border-bottom: 1px solid var(--line); }
+      .service:last-child { border-bottom: 0; }
+      .service-icon {
+        flex: none; width: 52px; height: 52px; border-radius: 14px;
+        background: var(--green-soft); color: var(--green); display: grid; place-items: center;
+      }
+      .service-body { flex: 1; min-width: 0; }
+      .service-body h3 { margin: 0 0 2px; font-size: 1.12rem; }
+      .service-body p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+      .service-price { text-align: right; flex: none; }
+      .service-price .amount { display: block; font-family: "Archivo", sans-serif; font-weight: 900; font-size: 1.5rem; color: var(--green); line-height: 1.1; }
+      .service-price .amount.small { font-size: 1.08rem; padding-top: 6px; }
+      .service-price .per { display: block; color: var(--faint); font-size: 0.85rem; margin-bottom: 8px; }
+      .btn-ask {
+        appearance: none; cursor: pointer; background: var(--green-soft); color: var(--green);
+        border: 1.5px solid var(--green-strong); border-radius: 11px; font-weight: 800;
+        padding: 9px 16px; min-height: 42px;
+      }
+      .btn-ask:hover { background: var(--green); color: var(--green-ink); }
+
+      .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 4px; }
+      .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+      .step .num { font-family: "Archivo", sans-serif; font-weight: 900; font-size: 1.6rem; color: var(--green); display: block; margin-bottom: 6px; }
+      .step h3 { margin: 0 0 4px; font-size: 1.05rem; }
+      .step p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+
+      .trust { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+      .trust-row { display: flex; gap: 14px; padding: 16px 18px; border-bottom: 1px solid var(--line); align-items: flex-start; }
+      .trust-row:last-child { border-bottom: 0; }
+      .trust-row svg { flex: none; color: var(--green); margin-top: 2px; }
+      .trust-row h3 { margin: 0 0 2px; font-size: 1.02rem; }
+      .trust-row p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+      .chat-layout { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 26px; align-items: start; }
+      .chat-side p { color: var(--muted); }
+      .shield-note {
+        display: flex; gap: 11px; align-items: flex-start;
+        background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink);
+        border-radius: 14px; padding: 13px 15px; font-size: 0.95rem; margin-top: 16px;
+      }
+      .shield-note svg { flex: none; margin-top: 2px; }
+      .shield-note strong { color: #ffe89a; }
+      .privacy-note {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        padding: 13px 15px; font-size: 0.95rem; margin-top: 12px; color: var(--muted);
+      }
+      .privacy-note strong { color: var(--ink); }
+
+      .chat-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+        overflow: hidden; box-shadow: 0 18px 44px rgba(0,0,0,0.5);
+      }
+      .chat-head {
+        display: flex; align-items: center; gap: 11px; padding: 14px 16px;
+        background: var(--surface-3); border-bottom: 1px solid var(--line);
+      }
+      .chat-head .who { flex: 1; min-width: 0; }
+      .chat-head .who strong { display: block; font-size: 1.05rem; line-height: 1.25; }
+      .chat-head .who span { color: var(--muted); font-size: 0.88rem; }
+      .chat-form-fields { padding: 14px 16px 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      label.f { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 5px; }
+      label.f .opt { color: var(--faint); font-weight: 600; }
+      input[type="text"], input[type="tel"], input[type="email"], select, textarea {
+        width: 100%; color: var(--ink); background: var(--bg-2);
+        border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 13px; min-height: 48px;
+      }
+      input::placeholder, textarea::placeholder { color: var(--faint); }
+      .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+      .field-error { color: var(--danger); font-size: 0.92rem; margin: 10px 16px 0; display: none; }
+      .field-error.show { display: block; }
+      .chat-banner {
+        margin: 12px 16px 0; border-radius: 12px; padding: 10px 13px; font-size: 0.92rem;
+        background: var(--green-soft); color: #b9f4cd; display: none;
+      }
+      .chat-banner.show { display: block; }
+      .chat-banner.away { background: var(--warn-bg); color: var(--warn-ink); }
+
+      .msgs { height: min(44vh, 400px); overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+      .msg { max-width: 84%; padding: 9px 13px; border-radius: 16px; overflow-wrap: anywhere; white-space: pre-wrap; }
+      .msg.mine { align-self: flex-end; background: var(--green); color: var(--green-ink); border-bottom-right-radius: 5px; }
+      .msg.theirs { align-self: flex-start; background: var(--surface-3); border-bottom-left-radius: 5px; }
+      .msg .meta { display: block; font-size: 0.72rem; opacity: 0.8; margin-top: 4px; text-align: right; }
+      .msg-sys {
+        align-self: center; color: var(--muted); font-size: 0.88rem; text-align: center;
+        background: var(--surface-3); border-radius: 999px; padding: 6px 14px; max-width: 94%; margin: 0;
+      }
+      .msg-aviso {
+        align-self: center; max-width: 94%; margin: 0; text-align: center; font-size: 0.92rem;
+        background: var(--green-soft); color: #b9f4cd; border: 1px solid var(--line);
+        border-radius: 14px; padding: 9px 14px; overflow-wrap: anywhere;
+      }
+      .msg-aviso .aviso-title { display: block; font-weight: 800; color: var(--readout-ink); }
+      .msg-aviso .meta { display: block; font-size: 0.72rem; opacity: 0.75; margin-top: 3px; }
+      .file-box { display: flex; gap: 10px; align-items: flex-start; white-space: normal; }
+      .file-ico { font-size: 1.5rem; line-height: 1.2; flex: none; }
+      .file-info { min-width: 0; }
+      .file-name { font-weight: 800; overflow-wrap: anywhere; }
+      .file-sub { font-size: 0.85rem; opacity: 0.85; }
+      .file-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+      .btn-file {
+        appearance: none; cursor: pointer; border-radius: 11px; font-weight: 800; font-size: 0.94rem;
+        padding: 10px 14px; min-height: 44px; text-decoration: none; display: inline-flex; align-items: center;
+        background: var(--green); color: var(--green-ink); border: 1.5px solid var(--green);
+      }
+      .btn-file.ghost { background: transparent; color: var(--green); }
+      .msg.mine .btn-file { background: var(--green-ink); color: var(--readout-ink); border-color: var(--green-ink); }
+      .btn-file:disabled { opacity: 0.55; cursor: default; }
+
+      .upload-panel {
+        margin: 0 14px 10px; border: 1px solid var(--line); background: var(--bg-2);
+        border-radius: 14px; padding: 12px 14px; display: none;
+      }
+      .upload-panel.show { display: block; }
+      .upload-panel.error { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn-ink); }
+      .upload-title { font-weight: 800; overflow-wrap: anywhere; font-size: 0.96rem; }
+      .upload-sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+      .upload-panel.error .upload-sub { color: var(--warn-ink); }
+      .progress { height: 10px; border-radius: 999px; background: var(--surface-3); overflow: hidden; margin-top: 10px; }
+      .progress > div { height: 100%; width: 0%; background: var(--green); border-radius: 999px; transition: width 0.2s ease; }
+      .upload-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 11px; }
+      .btn-small {
+        appearance: none; cursor: pointer; border-radius: 11px; font-weight: 800; font-size: 0.92rem;
+        padding: 9px 14px; min-height: 42px; background: var(--green); color: var(--green-ink); border: 1.5px solid var(--green);
+      }
+      .btn-small.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+
+      .composer { display: flex; gap: 9px; padding: 12px 14px; border-top: 1px solid var(--line); align-items: flex-end; }
+      .composer textarea { flex: 1; resize: none; min-height: 50px; max-height: 130px; min-width: 0; }
+      .btn-attach {
+        appearance: none; cursor: pointer; flex: none; width: 50px; min-height: 50px;
+        background: var(--surface-3); color: var(--ink); border: 1.5px solid var(--line);
+        border-radius: 14px; font-size: 1.25rem; line-height: 1;
+      }
+      .btn-attach:hover { border-color: var(--green); }
+      .btn-attach:disabled { opacity: 0.45; cursor: not-allowed; }
+      .btn-send {
+        appearance: none; border: 0; cursor: pointer; flex: none;
+        background: var(--green); color: var(--green-ink); border-radius: 14px;
+        font-weight: 800; padding: 0 20px; min-height: 50px; font-size: 1rem;
+      }
+      .btn-send:hover { background: #35e173; }
+      .btn-send:disabled { opacity: 0.45; cursor: not-allowed; }
+      .composer-hint { padding: 0 16px 10px; color: var(--faint); font-size: 0.85rem; margin: 0; }
+      .chat-foot {
+        display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+        padding: 0 16px 14px; color: var(--faint); font-size: 0.86rem;
+      }
+      .btn-clear {
+        appearance: none; background: none; border: 0; cursor: pointer; color: var(--faint);
+        text-decoration: underline; padding: 6px 2px; font-size: 0.86rem;
+      }
+      .btn-clear.confirm { color: var(--danger); font-weight: 800; }
+
+      footer { padding: 30px 0 44px; color: var(--faint); font-size: 0.9rem; }
+      footer .wrap { border-top: 1px solid var(--line); padding-top: 18px; }
+      footer strong { color: var(--muted); }
+
+      .fab {
+        position: fixed; right: 16px; z-index: 20;
+        bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: var(--green); color: var(--green-ink); border: 0; cursor: pointer;
+        border-radius: 999px; padding: 14px 22px; min-height: 54px;
+        font-weight: 800; font-size: 1rem; display: inline-flex; align-items: center; gap: 8px;
+        box-shadow: 0 10px 26px rgba(0,0,0,0.55);
+      }
+      .fab[hidden] { display: none; }
+
+      @media (max-width: 820px) {
+        .hero-grid, .chat-layout { grid-template-columns: 1fr; }
+        .steps { grid-template-columns: 1fr; }
+        .hero-inner { padding: 24px 0 26px; }
+      }
+      @media (max-width: 560px) {
+        .service { flex-wrap: wrap; }
+        .service-price { text-align: left; display: flex; align-items: center; gap: 12px; width: 100%; padding-left: 68px; flex-wrap: wrap; }
+        .service-price .per { margin-bottom: 0; }
+        .chat-form-fields { grid-template-columns: 1fr; }
+        .msgs { height: min(48vh, 430px); }
+        .msg { max-width: 88%; }
+        .hero-actions .btn { flex: 1; justify-content: center; }
+        .btn-send { padding: 0 16px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .progress > div { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= HERO / LANDING ================= -->
+    <header class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-grid">
+          <div>
+            <div class="wa-notice" role="note">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+              <span><strong>Nuestro WhatsApp está fuera de servicio.</strong> Ahora los pedidos de Arias se hacen por el chat de esta página: sin número de teléfono y sin crear cuenta.</span>
+            </div>
+            <p class="brand">ARIAS · TRÁMITES</p>
+            <h1>Pide tu trámite <span class="accent">por chat</span>, directo con Arias</h1>
+            <p class="hero-sub">Elige el servicio, escribe tu pedido o adjunta tu PDF con el clip 📎 y te responde aquí mismo. Si en ese momento no está en línea, tu mensaje queda en cola y lo recibe en cuanto se conecte.</p>
+            <div class="hero-actions">
+              <a class="btn btn-main" href="#chat">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4c-1.5 0-3-.4-4.2-1.1L3 20l1.2-5.1A8.4 8.4 0 1 1 21 11.5Z"/></svg>
+                Abrir el chat
+              </a>
+              <a class="btn btn-ghost" href="#servicios">Ver servicios</a>
+            </div>
+            <span class="horario-pill">🕘 Horario de atención: <span class="horario-text">por confirmar — deja tu mensaje y Arias te responde al conectarse</span></span>
+            <p class="hero-note">Sin registro · Tu conversación se guarda en este teléfono para que puedas volver a ver la respuesta y descargar tu PDF.</p>
+          </div>
+
+          <div class="readout" aria-live="polite">
+            <div class="readout-top">
+              <span class="dot wait" id="hero-dot"></span>
+              <span class="readout-id">ARIAS · TRÁMITES</span>
+            </div>
+            <p class="readout-state" id="hero-state">Conectando…</p>
+            <p class="readout-desc" id="hero-desc">Estamos revisando si Arias está en línea para atenderte.</p>
+            <p class="readout-horario">Horario: <span class="horario-text">por confirmar — deja tu mensaje y Arias te responde al conectarse</span></p>
+            <div class="readout-meta">CHAT DIRECTO · SIN WHATSAPP · PDF POR EL CHAT</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================= SERVICIOS ================= -->
+      <section class="block" id="servicios" aria-label="Servicios de Arias">
+        <div class="wrap">
+          <h2>Servicios de Arias</h2>
+          <p class="lead">Toca «Pedir» y el chat se abre con el trámite ya elegido. Solo falta tu nombre y tu mensaje; si tu trámite lleva archivo, adjúntalo con el clip 📎.</p>
+          <div class="services">
+            <div class="service">
+              <div class="service-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>
+              </div>
+              <div class="service-body">
+                <h3>Constancia de situación fiscal</h3>
+                <p>Entrega digital: Arias te la manda en PDF directo en este chat para que la descargues. Ideal para tu trabajo o tus trámites.</p>
+              </div>
+              <div class="service-price">
+                <span class="amount">$60</span>
+                <span class="per">entrega digital</span>
+                <button type="button" class="btn-ask" data-tramite="Constancia de situación fiscal — $60" data-prefill="Hola Arias, quiero mi constancia de situación fiscal.">Pedir</button>
+              </div>
+            </div>
+            <div class="service">
+              <div class="service-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+              </div>
+              <div class="service-body">
+                <h3>Convertir o editar PDF</h3>
+                <p>Pasar archivos a PDF, juntar, separar o ajustar documentos. Adjunta tu PDF en el chat y Arias te cotiza.</p>
+              </div>
+              <div class="service-price">
+                <span class="amount small">Por cotizar</span>
+                <span class="per">según el archivo</span>
+                <button type="button" class="btn-ask" data-tramite="Convertir o editar PDF" data-prefill="Hola Arias, necesito convertir o editar un PDF. Te lo adjunto aquí.">Pedir</button>
+              </div>
+            </div>
+            <div class="service">
+              <div class="service-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+              <div class="service-body">
+                <h3>Otro trámite</h3>
+                <p>¿Necesitas algo más? Cuéntalo en el chat y Arias te dice si te lo puede hacer y cuánto cuesta.</p>
+              </div>
+              <div class="service-price">
+                <span class="amount small">Pregunta</span>
+                <span class="per">sin compromiso</span>
+                <button type="button" class="btn-ask" data-tramite="Otro trámite" data-prefill="Hola Arias, necesito ayuda con un trámite.">Pedir</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CÓMO FUNCIONA ================= -->
+      <section class="block" aria-label="Cómo funciona">
+        <div class="wrap">
+          <h2>Cómo funciona</h2>
+          <p class="lead">Como el radio: te conectas, hablas y te contestan. Sin descargar ninguna app y sin WhatsApp.</p>
+          <div class="steps">
+            <div class="step">
+              <span class="num">1</span>
+              <h3>Elige tu trámite</h3>
+              <p>Constancia, PDF u otro trámite, y escribe tu nombre. El teléfono y el correo son opcionales, por si Arias necesita localizarte.</p>
+            </div>
+            <div class="step">
+              <span class="num">2</span>
+              <h3>Manda tu mensaje o tu PDF</h3>
+              <p>Con el clip 📎 adjuntas tu PDF (hasta 25 MB). El pedido le llega a Arias a su teléfono con aviso, aunque tenga la pantalla apagada.</p>
+            </div>
+            <div class="step">
+              <span class="num">3</span>
+              <h3>Descarga tu archivo aquí</h3>
+              <p>Cuando esté listo, Arias te manda el PDF en esta misma conversación. Lo descargas y confirmas la descarga con un toque.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CONFIANZA / PRIVACIDAD ================= -->
+      <section class="block" aria-label="Confianza y privacidad">
+        <div class="wrap">
+          <h2>Trato directo y con cuidado</h2>
+          <p class="lead">Arias atiende personalmente cada pedido. Su horario de atención está <strong style="color:var(--ink)"><span class="horario-text">por confirmar — deja tu mensaje y Arias te responde al conectarse</span></strong>: si no está en línea, deja tu mensaje y queda en cola.</p>
+          <div class="trust">
+            <div class="trust-row">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4c-1.5 0-3-.4-4.2-1.1L3 20l1.2-5.1A8.4 8.4 0 1 1 21 11.5Z"/></svg>
+              <div>
+                <h3>Te atiende Arias, no un robot</h3>
+                <p>Tu pedido llega a su app de recepción y la respuesta viene de él. Si está fuera de línea, el chat te lo dice y tu mensaje queda en cola, no se pierde.</p>
+              </div>
+            </div>
+            <div class="trust-row">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <div>
+                <h3>Tu PDF se guarda solo 24 horas</h3>
+                <p>El PDF que subes o que Arias te entrega se guarda temporalmente en TempFile.org con un nombre aleatorio (sin tu nombre ni tus datos) y <strong style="color:var(--ink)">se borra solo a las 24 horas</strong>. Descárgalo en cuanto te llegue.</p>
+              </div>
+            </div>
+            <div class="trust-row">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4"/></svg>
+              <div>
+                <h3>Nunca te pedimos tus claves</h3>
+                <p>No compartas contraseñas, claves del SAT ni tu e.firma por este chat ni por ningún otro. Si se necesita algún dato para tu trámite, Arias te lo pide con cuidado y solo lo necesario.</p>
+              </div>
+            </div>
+            <div class="trust-row">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>
+              <div>
+                <h3>Estado y folio de tu pedido</h3>
+                <p>Arias te avisa en el chat cuando tu pedido cambia de estado (en proceso, listo, entregado) y te da tu folio para que sepas en qué va sin preguntar.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CHAT ================= -->
+      <section class="block" id="chat" aria-label="Chat de pedidos con Arias">
+        <div class="wrap">
+          <div class="chat-layout">
+            <div class="chat-side">
+              <h2>Chat de pedidos</h2>
+              <p>Escribe tu nombre, elige el trámite y manda tu mensaje. Arias lo recibe en su app y te contesta en esta misma conversación.</p>
+              <p>Si ahorita está fuera de línea, no te preocupes: <strong style="color:var(--ink)">tu mensaje queda en cola</strong> y le llega en cuanto su app se conecte. No necesitas volver a mandarlo.</p>
+              <p>Horario de atención: <strong style="color:var(--ink)"><span class="horario-text">por confirmar — deja tu mensaje y Arias te responde al conectarse</span></strong></p>
+              <div class="shield-note" role="note">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4"/></svg>
+                <span><strong>Nunca compartas contraseñas, claves del SAT ni tu e.firma por este chat.</strong> Si se necesita algún dato, Arias te lo pide después y con cuidado.</span>
+              </div>
+              <div class="privacy-note" role="note">
+                <strong>Privacidad de tu PDF:</strong> al adjuntarlo se sube a TempFile.org con un nombre aleatorio, sin tu nombre ni tus datos, y se borra solo a las <strong>24 horas</strong>. Lo mismo aplica al PDF que Arias te entregue: descárgalo en cuanto te llegue.
+              </div>
+            </div>
+
+            <div class="chat-card">
+              <div class="chat-head">
+                <span class="dot wait" id="chat-dot"></span>
+                <div class="who">
+                  <strong>Arias · Trámites</strong>
+                  <span id="chat-presence">Conectando…</span>
+                </div>
+              </div>
+
+              <div class="chat-form-fields">
+                <div>
+                  <label class="f" for="f-nombre">Tu nombre *</label>
+                  <input type="text" id="f-nombre" autocomplete="name" placeholder="Ej. María López" maxlength="60" required />
+                </div>
+                <div>
+                  <label class="f" for="f-tramite">Trámite que necesitas</label>
+                  <select id="f-tramite">
+                    <option>Constancia de situación fiscal — $60</option>
+                    <option>Convertir o editar PDF</option>
+                    <option>Otro trámite</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="f" for="f-telefono">Teléfono <span class="opt">(opcional)</span></label>
+                  <input type="tel" id="f-telefono" autocomplete="tel" inputmode="tel" placeholder="Ej. 55 1234 5678" maxlength="25" />
+                </div>
+                <div>
+                  <label class="f" for="f-correo">Correo <span class="opt">(opcional)</span></label>
+                  <input type="email" id="f-correo" autocomplete="email" inputmode="email" placeholder="tucorreo@ejemplo.com" maxlength="80" />
+                </div>
+              </div>
+              <!-- Campo trampa anti-spam: las personas no lo ven ni lo llenan -->
+              <input type="text" id="f-empresa" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" placeholder="Empresa" />
+              <p class="field-error" id="f-error" role="alert"></p>
+              <div class="chat-banner" id="chat-banner" aria-live="polite"></div>
+
+              <div class="msgs" id="msgs" aria-live="polite" aria-label="Conversación con Arias"></div>
+
+              <div class="upload-panel" id="upload-panel" aria-live="polite"></div>
+
+              <form class="composer" id="composer">
+                <button type="button" class="btn-attach" id="btn-attach" aria-label="Adjuntar un PDF" title="Adjuntar un PDF">📎</button>
+                <input type="file" id="f-pdf" accept="application/pdf,.pdf" hidden />
+                <textarea id="f-mensaje" rows="1" maxlength="2000" placeholder="Escribe tu pedido…" aria-label="Tu mensaje"></textarea>
+                <button type="submit" class="btn-send" id="btn-send" disabled>Enviar</button>
+              </form>
+              <p class="composer-hint">📎 Adjunta un PDF de hasta 25 MB. Se guarda 24 horas en TempFile y se borra solo.</p>
+              <div class="chat-foot">
+                <span id="conn-note">Conectando con el chat…</span>
+                <button type="button" class="btn-clear" id="btn-clear">Borrar conversación de este teléfono</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <strong>Arias · Trámites</strong> · Pedidos por chat directo · Horario: <span class="horario-text">por confirmar — deja tu mensaje y Arias te responde al conectarse</span> · Si compartes este teléfono, borra la conversación al terminar.
+      </div>
+    </footer>
+
+    <button type="button" class="fab" id="fab" aria-label="Ir al chat con Arias" hidden>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4c-1.5 0-3-.4-4.2-1.1L3 20l1.2-5.1A8.4 8.4 0 1 1 21 11.5Z"/></svg>
+      Chat
+    </button>
+
+    <script>
+      (function () {
+        "use strict";
+        var $ = function (id) { return document.getElementById(id); };
+
+        /* ============================================================
+           CONFIGURACIÓN EDITABLE DE ARIAS
+           Cambia el horario aquí y se actualiza en toda la página.
+           ============================================================ */
+        var HORARIO_ATENCION = "por confirmar — deja tu mensaje y Arias te responde al conectarse";
+        document.querySelectorAll(".horario-text").forEach(function (el) {
+          el.textContent = HORARIO_ATENCION;
+        });
+
+        /* ===== Protocolo v2 compartido con la app de Arias =====
+           inbox  cliente→app : {type:"msg"|"file"|"downloaded", sid, name, tramite,
+                                  text, ts, phone?, email?, file?, folio?}
+           reply/<sid> app→cliente : {from:"Arias", type:"msg"|"file"|"auto"|"status",
+                                  text, ts, file?, status?, folio?}
+           presence retenido: "online" | "offline"                     */
+        var BASE = "pedidos/d395769cada3fa9821f742a44ab65c94/";
+        var TOPIC_INBOX = BASE + "inbox";
+        var TOPIC_PRESENCE = BASE + "presence";
+        var BROKERS = [
+          "wss://broker.hivemq.com:8884/mqtt",
+          "wss://broker.emqx.io:8084/mqtt"
+        ];
+        var LIB_URLS = [
+          "https://unpkg.com/mqtt@5.18.0/dist/mqtt.min.js",
+          "https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js"
+        ];
+        var LIB_SRI = "sha384-fPaUMi3iVOFDLUr6NLsuH7txZoGCxmmPYGMA00IgHv50R98C91hlsgiFF7MR08iR";
+        var TEMPFILE_UPLOAD_URL = "https://tempfile.org/api/upload/local";
+        var MAX_PDF_BYTES = 25 * 1024 * 1024;
+        // Tiempo mínimo anti-spam: se mide desde la primera visita guardada en
+        // este teléfono, para no bloquear a quien recarga la página.
+        var pageLoadedAt = Date.now();
+        try {
+          var firstSeen = Number(window.localStorage.getItem("pedidos.firstseen.v1"));
+          if (firstSeen && firstSeen <= pageLoadedAt) {
+            pageLoadedAt = firstSeen;
+          } else {
+            window.localStorage.setItem("pedidos.firstseen.v1", String(pageLoadedAt));
+          }
+        } catch (e) {}
+
+        /* ===== Almacenamiento local (sid + conversación en este teléfono) ===== */
+        var store = {
+          get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+          set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
+          del: function (k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+        };
+        function randomHex(bytes) {
+          var hex = "";
+          try {
+            var buf = new Uint8Array(bytes);
+            window.crypto.getRandomValues(buf);
+            for (var i = 0; i < buf.length; i++) hex += ("0" + buf[i].toString(16)).slice(-2);
+          } catch (e) {
+            while (hex.length < bytes * 2) hex += Math.random().toString(16).slice(2);
+            hex = hex.slice(0, bytes * 2);
+          }
+          return hex;
+        }
+        var sid = store.get("pedidos.sid.v1");
+        if (!sid || !/^[A-Za-z0-9_-]{6,64}$/.test(sid)) {
+          sid = "c" + randomHex(10);
+          store.set("pedidos.sid.v1", sid);
+        }
+        function topicReply() { return BASE + "reply/" + sid; }
+
+        var messages = [];
+        try {
+          var raw = JSON.parse(store.get("pedidos.msgs.v1") || "[]");
+          if (Array.isArray(raw)) {
+            messages = raw.filter(function (m) { return m && (typeof m.text === "string" || m.file || m.status); });
+          }
+        } catch (e) { messages = []; }
+        function saveMessages() {
+          var clean = messages.slice(-200).map(function (m) {
+            return {
+              id: m.id, who: m.who, kind: m.kind || "msg", text: m.text || "", ts: m.ts,
+              state: m.state, name: m.name, tramite: m.tramite, phone: m.phone, email: m.email,
+              file: m.file || null, status: m.status || null, folio: m.folio || null,
+              confirmed: !!m.confirmed
+            };
+          });
+          store.set("pedidos.msgs.v1", JSON.stringify(clean));
+        }
+
+        var nombreEl = $("f-nombre"), tramiteEl = $("f-tramite"), mensajeEl = $("f-mensaje"),
+            telefonoEl = $("f-telefono"), correoEl = $("f-correo"), honeypotEl = $("f-empresa"),
+            sendEl = $("btn-send"), attachEl = $("btn-attach"), pdfEl = $("f-pdf"),
+            msgsEl = $("msgs"), errorEl = $("f-error"), uploadPanel = $("upload-panel");
+
+        var lastFolio = null;
+        try {
+          var profile = JSON.parse(store.get("pedidos.profile.v1") || "{}");
+          if (profile.name) nombreEl.value = String(profile.name).slice(0, 60);
+          if (profile.tramite) tramiteEl.value = profile.tramite;
+          if (profile.phone) telefonoEl.value = String(profile.phone).slice(0, 25);
+          if (profile.email) correoEl.value = String(profile.email).slice(0, 80);
+          if (profile.folio) lastFolio = String(profile.folio).slice(0, 40);
+        } catch (e) {}
+        function saveProfile() {
+          store.set("pedidos.profile.v1", JSON.stringify({
+            name: nombreEl.value.trim(), tramite: tramiteEl.value,
+            phone: telefonoEl.value.trim(), email: correoEl.value.trim(), folio: lastFolio
+          }));
+        }
+        [nombreEl, tramiteEl, telefonoEl, correoEl].forEach(function (el) {
+          el.addEventListener("change", saveProfile);
+        });
+
+        /* ===== Utilidades de formato ===== */
+        function fmtTime(ts) {
+          var d = new Date(ts || Date.now());
+          var hh = ("0" + d.getHours()).slice(-2), mm = ("0" + d.getMinutes()).slice(-2);
+          if (d.toDateString() === new Date().toDateString()) return hh + ":" + mm;
+          var meses = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+          return d.getDate() + " " + meses[d.getMonth()] + " · " + hh + ":" + mm;
+        }
+        function fmtSize(bytes) {
+          var n = Number(bytes);
+          if (!isFinite(n) || n < 0) return "";
+          if (n < 1024) return n + " B";
+          if (n < 1024 * 1024) return Math.round(n / 1024) + " KB";
+          return (n / (1024 * 1024)).toFixed(n >= 10 * 1024 * 1024 ? 0 : 1) + " MB";
+        }
+        function fmtExpiry(expiryTime) {
+          if (expiryTime == null || expiryTime === "") return "";
+          var t = typeof expiryTime === "number" ? expiryTime : Date.parse(expiryTime);
+          if (!isFinite(t)) return "";
+          if (t < 100000000000) t = t * 1000; // segundos → milisegundos
+          return "Vence el " + fmtTime(t) + " (se borra solo)";
+        }
+        function safeFileUrl(url) {
+          if (typeof url !== "string") return null;
+          try {
+            var u = new URL(url);
+            return u.protocol === "https:" ? u.href : null;
+          } catch (e) { return null; }
+        }
+        function hash(s) {
+          var h = 0;
+          for (var i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+          return h.toString(36);
+        }
+
+        /* ===== Pintado de la conversación ===== */
+        function nearBottom() {
+          return msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 90;
+        }
+        function metaLabel(m) {
+          var label = fmtTime(m.ts);
+          if (m.who === "mine") label += m.state === "sent" ? " · Enviado" : " · En cola";
+          else label = "Arias · " + label;
+          return label;
+        }
+        function renderMessages(forceScroll) {
+          var stick = forceScroll || nearBottom();
+          msgsEl.innerHTML = "";
+          if (!messages.length) {
+            var sys = document.createElement("p");
+            sys.className = "msg-sys";
+            sys.textContent = "Hola, soy Arias. Escribe tu nombre, elige el trámite y manda tu pedido aquí abajo. Con el clip 📎 también puedes adjuntar tu PDF.";
+            msgsEl.appendChild(sys);
+          }
+          messages.forEach(function (m) {
+            var kind = m.kind || "msg";
+            if (kind === "auto" || kind === "status" || kind === "downloaded") {
+              var aviso = document.createElement("p");
+              aviso.className = "msg-aviso";
+              var title = document.createElement("span");
+              title.className = "aviso-title";
+              if (kind === "status") {
+                title.textContent = "Estado de tu pedido" +
+                  (m.status ? ": " + m.status : "") +
+                  (m.folio ? " · Folio " + m.folio : "");
+              } else if (kind === "downloaded") {
+                title.textContent = "✓ Confirmaste la descarga" + (m.folio ? " · Folio " + m.folio : "");
+              } else {
+                title.textContent = "Aviso de Arias";
+              }
+              aviso.appendChild(title);
+              if (m.text && kind !== "downloaded") aviso.appendChild(document.createTextNode(m.text));
+              var ameta = document.createElement("span");
+              ameta.className = "meta";
+              ameta.textContent = metaLabel(m);
+              aviso.appendChild(ameta);
+              msgsEl.appendChild(aviso);
+              return;
+            }
+
+            var div = document.createElement("div");
+            div.className = "msg " + (m.who === "mine" ? "mine" : "theirs");
+            if (kind === "file" && m.file) {
+              var box = document.createElement("div");
+              box.className = "file-box";
+              var ico = document.createElement("span");
+              ico.className = "file-ico"; ico.textContent = "📄"; ico.setAttribute("aria-hidden", "true");
+              var info = document.createElement("div");
+              info.className = "file-info";
+              var fname = document.createElement("div");
+              fname.className = "file-name";
+              fname.textContent = m.file.name || "documento.pdf";
+              var fsub = document.createElement("div");
+              fsub.className = "file-sub";
+              var subParts = ["PDF"];
+              var sizeTxt = fmtSize(m.file.size);
+              if (sizeTxt) subParts.push(sizeTxt);
+              var expTxt = fmtExpiry(m.file.expiryTime);
+              if (expTxt) subParts.push(expTxt);
+              fsub.textContent = subParts.join(" · ");
+              info.appendChild(fname); info.appendChild(fsub);
+              if (m.text) {
+                var ftext = document.createElement("div");
+                ftext.textContent = m.text;
+                info.appendChild(ftext);
+              }
+              box.appendChild(ico); box.appendChild(info);
+              div.appendChild(box);
+
+              var url = safeFileUrl(m.file.url);
+              var actions = document.createElement("div");
+              actions.className = "file-actions";
+              if (url) {
+                var dl = document.createElement("a");
+                dl.className = "btn-file";
+                dl.href = url; dl.target = "_blank"; dl.rel = "noopener noreferrer";
+                dl.textContent = m.who === "mine" ? "Abrir mi PDF" : "Descargar PDF";
+                actions.appendChild(dl);
+              }
+              if (m.who !== "mine") {
+                var conf = document.createElement("button");
+                conf.type = "button";
+                conf.className = "btn-file ghost";
+                conf.setAttribute("data-confirm-id", m.id);
+                conf.disabled = !!m.confirmed;
+                conf.textContent = m.confirmed ? "Descarga confirmada ✓" : "Confirmar descarga";
+                actions.appendChild(conf);
+              }
+              if (actions.childNodes.length) div.appendChild(actions);
+            } else {
+              div.appendChild(document.createTextNode(m.text || ""));
+            }
+            var meta = document.createElement("span");
+            meta.className = "meta";
+            meta.textContent = metaLabel(m);
+            div.appendChild(meta);
+            msgsEl.appendChild(div);
+          });
+          if (stick) msgsEl.scrollTop = msgsEl.scrollHeight;
+        }
+
+        /* ===== Estado de conexión y presencia ===== */
+        var connState = "connecting";   // connecting | online | offline
+        var ariasState = "unknown";     // unknown | online | offline
+        function updateStatusUI() {
+          var heroDot = $("hero-dot"), chatDot = $("chat-dot");
+          var heroState = $("hero-state"), heroDesc = $("hero-desc");
+          var presence = $("chat-presence"), banner = $("chat-banner"), note = $("conn-note");
+
+          if (connState !== "online") {
+            heroDot.className = "dot wait"; chatDot.className = "dot wait";
+            heroState.textContent = connState === "connecting" ? "Conectando…" : "Reconectando…";
+            heroDesc.textContent = "Estamos conectando el chat con Arias. Puedes escribir tu pedido y se manda en cuanto haya conexión.";
+            presence.textContent = connState === "connecting" ? "Conectando…" : "Reconectando…";
+            banner.className = "chat-banner show away";
+            banner.textContent = "Sin conexión por ahora: si mandas tu mensaje, queda en cola en tu teléfono y sale solo al reconectar.";
+            note.textContent = "Chat reconectando…";
+            return;
+          }
+          note.textContent = "Chat conectado · tu conversación se guarda en este teléfono";
+          if (ariasState === "online") {
+            heroDot.className = "dot on"; chatDot.className = "dot on";
+            heroState.textContent = "Arias en línea";
+            heroDesc.textContent = "Manda tu pedido ahora: le llega directo a su teléfono.";
+            presence.textContent = "Arias en línea · atiende por este chat";
+            banner.className = "chat-banner"; banner.textContent = "";
+          } else if (ariasState === "offline") {
+            heroDot.className = "dot"; chatDot.className = "dot";
+            heroState.textContent = "Arias está fuera de línea";
+            heroDesc.textContent = "Igual deja tu pedido: queda en cola y lo recibe en cuanto su app se conecte. Horario: " + HORARIO_ATENCION + ".";
+            presence.textContent = "Fuera de línea · tu mensaje queda en cola";
+            banner.className = "chat-banner show away";
+            banner.textContent = "Arias está fuera de línea. Deja tu mensaje: queda en cola y lo recibe al conectarse su app. No necesitas mandarlo otra vez.";
+          } else {
+            heroDot.className = "dot wait"; chatDot.className = "dot wait";
+            heroState.textContent = "Chat listo";
+            heroDesc.textContent = "Manda tu pedido: si Arias no está en línea, queda en cola y lo recibe al conectarse.";
+            presence.textContent = "Chat listo · manda tu pedido";
+            banner.className = "chat-banner"; banner.textContent = "";
+          }
+        }
+
+        /* ===== Carga de MQTT.js con respaldo ===== */
+        var libPromise = null;
+        function loadMqtt() {
+          if (window.mqtt) return Promise.resolve();
+          if (libPromise) return libPromise;
+          libPromise = new Promise(function (resolve, reject) {
+            var i = 0;
+            (function tryNext() {
+              if (i >= LIB_URLS.length) { libPromise = null; reject(new Error("sin-libreria")); return; }
+              var s = document.createElement("script");
+              s.src = LIB_URLS[i++];
+              s.integrity = LIB_SRI;
+              s.crossOrigin = "anonymous";
+              s.onload = function () { window.mqtt ? resolve() : tryNext(); };
+              s.onerror = tryNext;
+              document.head.appendChild(s);
+            })();
+          });
+          return libPromise;
+        }
+
+        /* ===== Conexión MQTT con broker principal y respaldo ===== */
+        var client = null, generation = 0, brokerIdx = 0;
+        var failTimer = null, switchTimer = null, retryTimer = null;
+        function clearTimers() {
+          [failTimer, switchTimer, retryTimer].forEach(function (t) { if (t) clearTimeout(t); });
+          failTimer = switchTimer = retryTimer = null;
+        }
+        function endClient() {
+          if (client) { try { client.end(true); } catch (e) {} client = null; }
+        }
+
+        function connectBroker(idx) {
+          brokerIdx = idx;
+          var gen = ++generation;
+          clearTimers(); endClient();
+          connState = "connecting";
+          updateStatusUI();
+
+          var connectedOnce = false;
+          var c = window.mqtt.connect(BROKERS[idx], {
+            clientId: "pedidos-web-" + sid,
+            clean: false, reconnectPeriod: 0, connectTimeout: 8000,
+            keepalive: 30, resubscribe: true
+          });
+          client = c;
+
+          function fallback() {
+            if (gen !== generation) return;
+            if (idx + 1 < BROKERS.length) {
+              connectBroker(idx + 1);
+            } else {
+              connState = "offline"; updateStatusUI();
+              retryTimer = setTimeout(function () {
+                if (gen === generation) connectBroker(0);
+              }, 6000);
+            }
+          }
+          failTimer = setTimeout(function () { if (!connectedOnce) fallback(); }, 11000);
+
+          c.on("connect", function () {
+            if (gen !== generation) return;
+            connectedOnce = true; clearTimers();
+            try { c.options.reconnectPeriod = 4000; } catch (e) {}
+            connState = "online"; updateStatusUI();
+            c.subscribe(topicReply(), { qos: 1 });
+            c.subscribe(TOPIC_PRESENCE, { qos: 1 });
+            flushOutbox();
+          });
+          c.on("message", function (topic, payload) {
+            if (gen !== generation) return;
+            var text = payload ? payload.toString() : "";
+            if (topic === TOPIC_PRESENCE) {
+              var v = text.trim().toLowerCase();
+              if (v !== "online" && v !== "offline") {
+                try {
+                  var parsed = JSON.parse(text);
+                  v = String(parsed.status || parsed.state || "").toLowerCase();
+                } catch (e) { v = ""; }
+              }
+              if (v === "online" || v === "offline") { ariasState = v; updateStatusUI(); }
+              return;
+            }
+            if (topic === topicReply()) handleIncoming(text);
+          });
+          c.on("offline", function () {
+            if (gen !== generation) return;
+            if (connectedOnce) {
+              connState = "offline"; updateStatusUI();
+              if (!switchTimer) {
+                switchTimer = setTimeout(function () {
+                  switchTimer = null;
+                  if (gen === generation && connState !== "online") {
+                    connectBroker((brokerIdx + 1) % BROKERS.length);
+                  }
+                }, 30000);
+              }
+            }
+          });
+          c.on("error", function () { if (gen === generation && !connectedOnce) fallback(); });
+          c.on("close", function () { if (gen === generation && !connectedOnce) fallback(); });
+        }
+
+        function handleIncoming(text) {
+          var data = null;
+          try { data = JSON.parse(text); } catch (e) {}
+          if (!data || typeof data !== "object") return;
+          // La marca actual es Arias; se acepta "Daniel" de versiones anteriores.
+          if (data.from && data.from !== "Arias" && data.from !== "Daniel") return;
+          var kind = ["msg", "file", "auto", "status"].indexOf(data.type) >= 0 ? data.type : "msg";
+          var msgText = typeof data.text === "string" ? data.text.slice(0, 2000) : "";
+          var file = null;
+          if (data.file && typeof data.file === "object" && safeFileUrl(data.file.url)) {
+            file = {
+              id: data.file.id != null ? String(data.file.id).slice(0, 80) : null,
+              name: typeof data.file.name === "string" && data.file.name.trim()
+                ? data.file.name.slice(0, 140) : "documento.pdf",
+              size: typeof data.file.size === "number" ? data.file.size : null,
+              url: safeFileUrl(data.file.url),
+              expiryTime: data.file.expiryTime != null ? data.file.expiryTime : null
+            };
+            if (kind === "msg") kind = "file";
+          }
+          var status = typeof data.status === "string" && data.status.trim()
+            ? data.status.slice(0, 80) : null;
+          var folio = data.folio != null && String(data.folio).trim()
+            ? String(data.folio).slice(0, 40) : null;
+          if (!msgText.trim() && !file && !status) return;
+          if (kind === "file" && !file && !msgText.trim()) return;
+
+          var ts = typeof data.ts === "number" ? data.ts : Date.now();
+          var id = data.id ? "d-" + String(data.id).slice(0, 80)
+            : "d-" + ts + "-" + kind + "-" + hash(msgText + "|" + (file ? file.url : "") + "|" + (status || ""));
+          if (messages.some(function (m) { return m.id === id; })) return;
+
+          if (folio) { lastFolio = folio; saveProfile(); }
+          messages.push({
+            id: id, who: "arias", kind: kind, text: msgText, ts: ts, state: "sent",
+            file: file, status: status, folio: folio, confirmed: false
+          });
+          saveMessages();
+          renderMessages(false);
+        }
+
+        function startConnection() {
+          connState = "connecting"; updateStatusUI();
+          loadMqtt().then(function () { connectBroker(0); }).catch(function () {
+            connState = "offline"; updateStatusUI();
+            $("conn-note").textContent = "No cargó el servicio de chat. Revisa tu internet; reintentamos solos.";
+            setTimeout(startConnection, 8000);
+          });
+        }
+
+        /* ===== Anti-spam =====
+           - Nombre obligatorio.
+           - Campo trampa (honeypot) que las personas no ven.
+           - Tiempo mínimo en la página antes del primer envío.
+           - Máximo 5 mensajes por minuto (texto y PDF).            */
+        var MIN_WAIT_MS = 600;
+        var MAX_PER_MINUTE = 5;
+        var sendTimes = [];
+        try {
+          var st = JSON.parse(store.get("pedidos.sendtimes.v1") || "[]");
+          if (Array.isArray(st)) sendTimes = st.filter(function (t) { return typeof t === "number"; });
+        } catch (e) { sendTimes = []; }
+        function pruneSendTimes() {
+          var cutoff = Date.now() - 60000;
+          sendTimes = sendTimes.filter(function (t) { return t > cutoff; });
+        }
+        function showError(text, focusEl) {
+          errorEl.textContent = text;
+          errorEl.className = "field-error show";
+          if (focusEl) focusEl.focus();
+        }
+        function clearError() { errorEl.className = "field-error"; errorEl.textContent = ""; }
+
+        // Devuelve los datos del cliente si todo está bien; si no, muestra el error y devuelve null.
+        function validateClient(countsForRateLimit) {
+          clearError();
+          if (honeypotEl.value.trim()) {
+            showError("No se pudo enviar tu mensaje. Revisa tus datos e inténtalo otra vez.");
+            return null;
+          }
+          var name = nombreEl.value.trim();
+          if (!name) {
+            showError("Escribe tu nombre para que Arias sepa quién pide el trámite.", nombreEl);
+            return null;
+          }
+          var phone = telefonoEl.value.trim();
+          if (phone && phone.replace(/\D/g, "").length < 7) {
+            showError("Revisa tu teléfono: parece incompleto. También puedes dejarlo vacío.", telefonoEl);
+            return null;
+          }
+          var email = correoEl.value.trim();
+          if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+            showError("Revisa tu correo: parece incompleto. También puedes dejarlo vacío.", correoEl);
+            return null;
+          }
+          if (Date.now() - pageLoadedAt < MIN_WAIT_MS) {
+            showError("Un momento… estamos preparando el chat. Inténtalo en unos segundos.");
+            return null;
+          }
+          if (countsForRateLimit) {
+            pruneSendTimes();
+            if (sendTimes.length >= MAX_PER_MINUTE) {
+              var waitSec = Math.max(1, Math.ceil((sendTimes[0] + 60000 - Date.now()) / 1000));
+              showError("Vas muy rápido: máximo " + MAX_PER_MINUTE + " mensajes por minuto. Espera " +
+                waitSec + " segundo" + (waitSec === 1 ? "" : "s") + " y vuelve a intentarlo.");
+              return null;
+            }
+          }
+          return { name: name, phone: phone, email: email, tramite: tramiteEl.value };
+        }
+        function recordSend() {
+          pruneSendTimes();
+          sendTimes.push(Date.now());
+          store.set("pedidos.sendtimes.v1", JSON.stringify(sendTimes));
+        }
+
+        /* ===== Envío con cola local (offline) ===== */
+        var sending = {};
+        function publishOne(m) {
+          if (!client || !client.connected || sending[m.id]) return;
+          sending[m.id] = true;
+          var payload = {
+            type: m.kind || "msg",
+            sid: sid,
+            name: m.name || nombreEl.value.trim(),
+            tramite: m.tramite || tramiteEl.value,
+            text: m.text || "",
+            ts: m.ts
+          };
+          if (m.phone) payload.phone = m.phone;
+          if (m.email) payload.email = m.email;
+          if (m.file) payload.file = m.file;
+          if (m.folio) payload.folio = m.folio;
+          client.publish(TOPIC_INBOX, JSON.stringify(payload), { qos: 1 }, function (err) {
+            delete sending[m.id];
+            if (!err) { m.state = "sent"; saveMessages(); renderMessages(false); }
+          });
+        }
+        function flushOutbox() {
+          messages.forEach(function (m) {
+            if (m.who === "mine" && m.state !== "sent") publishOne(m);
+          });
+        }
+        function queueOutgoing(kind, text, clientData, file, folio) {
+          var m = {
+            id: "m-" + Date.now().toString(36) + "-" + randomHex(3),
+            who: "mine", kind: kind, text: text, ts: Date.now(), state: "pending",
+            name: clientData.name, tramite: clientData.tramite,
+            phone: clientData.phone || null, email: clientData.email || null,
+            file: file || null, folio: folio || null, confirmed: false
+          };
+          messages.push(m);
+          saveMessages();
+          renderMessages(true);
+          publishOne(m);
+          return m;
+        }
+
+        /* ===== Enviar mensaje de texto ===== */
+        function autogrow() {
+          mensajeEl.style.height = "auto";
+          mensajeEl.style.height = Math.min(mensajeEl.scrollHeight, 130) + "px";
+        }
+        mensajeEl.addEventListener("input", function () {
+          autogrow();
+          sendEl.disabled = !mensajeEl.value.trim();
+        });
+        mensajeEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            if ($("composer").requestSubmit) $("composer").requestSubmit(); else sendMessage();
+          }
+        });
+        $("composer").addEventListener("submit", function (e) {
+          e.preventDefault();
+          sendMessage();
+        });
+        function sendMessage() {
+          var text = mensajeEl.value.trim();
+          if (!text) return;
+          var clientData = validateClient(true);
+          if (!clientData) return;
+          saveProfile();
+          recordSend();
+          queueOutgoing("msg", text.slice(0, 2000), clientData, null, lastFolio);
+          mensajeEl.value = "";
+          autogrow();
+          sendEl.disabled = true;
+        }
+
+        /* ===== Confirmar descarga de un PDF de Arias ===== */
+        msgsEl.addEventListener("click", function (e) {
+          var btn = e.target.closest ? e.target.closest("[data-confirm-id]") : null;
+          if (!btn || btn.disabled) return;
+          var target = null;
+          messages.forEach(function (m) { if (m.id === btn.getAttribute("data-confirm-id")) target = m; });
+          if (!target || target.confirmed) return;
+          var clientData = validateClient(false);
+          if (!clientData) return;
+          saveProfile();
+          target.confirmed = true;
+          var folio = target.folio || lastFolio;
+          queueOutgoing(
+            "downloaded",
+            "Confirmo que descargué el PDF: " + (target.file ? target.file.name : "documento.pdf"),
+            clientData,
+            target.file ? {
+              id: target.file.id, name: target.file.name, size: target.file.size,
+              url: target.file.url, expiryTime: target.file.expiryTime
+            } : null,
+            folio
+          );
+          saveMessages();
+          renderMessages(false);
+        });
+
+        /* ===== Subir PDF del cliente a TempFile.org ===== */
+        var uploading = false;
+        var pendingFile = null;   // File elegido, para reintentar sin volver a elegirlo
+        var activeXhr = null;
+
+        function setUploadPanel(html) {
+          uploadPanel.innerHTML = html || "";
+          uploadPanel.className = "upload-panel" + (html ? " show" : "");
+        }
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (ch) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+          });
+        }
+        function showUploadProgress(file, pct, label) {
+          uploadPanel.className = "upload-panel show";
+          uploadPanel.innerHTML =
+            '<div class="upload-title">📄 ' + esc(file.name) + "</div>" +
+            '<div class="upload-sub">' + esc(label) + " · " + fmtSize(file.size) + "</div>" +
+            '<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
+            '<div style="width:' + pct + '%"></div></div>' +
+            '<div class="upload-actions"><button type="button" class="btn-small ghost" id="btn-upload-cancel">Cancelar subida</button></div>';
+          var cancel = $("btn-upload-cancel");
+          if (cancel) cancel.addEventListener("click", function () {
+            if (activeXhr) activeXhr.abort();
+          });
+        }
+        function showUploadError(file, reason) {
+          uploading = false;
+          attachEl.disabled = false;
+          uploadPanel.className = "upload-panel show error";
+          uploadPanel.innerHTML =
+            '<div class="upload-title">No se pudo subir tu PDF: ' + esc(file.name) + "</div>" +
+            '<div class="upload-sub">' + esc(reason) +
+            " Puedes reintentar la subida o avisarle a Arias por el chat para que te diga otra forma de mandarlo.</div>" +
+            '<div class="upload-actions">' +
+            '<button type="button" class="btn-small" id="btn-upload-retry">Reintentar subida</button>' +
+            '<button type="button" class="btn-small ghost" id="btn-upload-notify">Avisar a Arias por el chat</button>' +
+            '<button type="button" class="btn-small ghost" id="btn-upload-dismiss">Cerrar</button></div>';
+          $("btn-upload-retry").addEventListener("click", function () { startUpload(file); });
+          $("btn-upload-notify").addEventListener("click", function () {
+            mensajeEl.value = "Hola Arias, intenté subir mi PDF «" + file.name + "» (" + fmtSize(file.size) +
+              ") pero la página no lo pudo subir. ¿Cómo te lo mando?";
+            autogrow();
+            sendEl.disabled = false;
+            setUploadPanel("");
+            mensajeEl.focus();
+          });
+          $("btn-upload-dismiss").addEventListener("click", function () { setUploadPanel(""); });
+        }
+
+        attachEl.addEventListener("click", function () {
+          if (uploading) return;
+          var clientData = validateClient(true);
+          if (!clientData) return;
+          pdfEl.value = "";
+          pdfEl.click();
+        });
+        pdfEl.addEventListener("change", function () {
+          var file = pdfEl.files && pdfEl.files[0];
+          if (file) startUpload(file);
+        });
+
+        function startUpload(file) {
+          if (uploading) return;
+          var clientData = validateClient(true);
+          if (!clientData) return;
+
+          var looksPdf = /\.pdf$/i.test(file.name) ||
+            file.type === "application/pdf" || file.type === "application/x-pdf";
+          if (!looksPdf) {
+            showError("Solo se pueden adjuntar archivos PDF. Elige un archivo que termine en .pdf.");
+            return;
+          }
+          if (file.size === 0) {
+            showError("Ese PDF está vacío (0 bytes). Elige otro archivo.");
+            return;
+          }
+          if (file.size > MAX_PDF_BYTES) {
+            showError("Tu PDF pesa " + fmtSize(file.size) + " y el máximo es 25 MB. " +
+              "Comprime el archivo o avísale a Arias por el chat.");
+            return;
+          }
+
+          pendingFile = file;
+          uploading = true;
+          attachEl.disabled = true;
+          showUploadProgress(file, 0, "Revisando tu PDF…");
+
+          // Verificación rápida de que el contenido sí es PDF (%PDF-).
+          var check = file.slice(0, 5);
+          var readHead = check.arrayBuffer ? check.arrayBuffer() : Promise.reject(new Error("sin-lectura"));
+          readHead.then(function (buf) {
+            var head = "";
+            var bytes = new Uint8Array(buf);
+            for (var i = 0; i < bytes.length; i++) head += String.fromCharCode(bytes[i]);
+            if (head.indexOf("%PDF-") !== 0) {
+              uploading = false; attachEl.disabled = false; setUploadPanel("");
+              showError("Ese archivo no es un PDF válido, aunque se llame .pdf. Elige el PDF correcto.");
+              return;
+            }
+            doUpload(file, clientData);
+          }).catch(function () {
+            doUpload(file, clientData); // si el navegador no deja leerlo, se intenta igual
+          });
+        }
+
+        function doUpload(file, clientData) {
+          // Nombre aleatorio sin datos del cliente; el nombre original solo va en el chat.
+          var uploadName = "pedido-" + randomHex(8) + ".pdf";
+          var renamed;
+          try {
+            renamed = new File([file], uploadName, { type: "application/pdf" });
+          } catch (e) {
+            renamed = file;
+          }
+          var form = new FormData();
+          form.append("files", renamed, uploadName);
+          form.append("expiryHours", "24");
+
+          var xhr = new XMLHttpRequest();
+          activeXhr = xhr;
+          xhr.open("POST", TEMPFILE_UPLOAD_URL, true);
+          xhr.timeout = 180000;
+          showUploadProgress(file, 0, "Subiendo tu PDF… 0%");
+
+          xhr.upload.onprogress = function (e) {
+            if (e.lengthComputable) {
+              var pct = Math.min(100, Math.round((e.loaded / e.total) * 100));
+              showUploadProgress(file, pct, "Subiendo tu PDF… " + pct + "%");
+            }
+          };
+          xhr.onload = function () {
+            activeXhr = null;
+            var data = null;
+            try { data = JSON.parse(xhr.responseText); } catch (e) {}
+            var uploaded = data && data.success && Array.isArray(data.files) ? data.files[0] : null;
+            if (xhr.status >= 200 && xhr.status < 300 && uploaded && safeFileUrl(uploaded.url)) {
+              uploading = false;
+              attachEl.disabled = false;
+              setUploadPanel("");
+              saveProfile();
+              recordSend();
+              queueOutgoing(
+                "file",
+                "Te adjunto mi PDF: " + file.name,
+                clientData,
+                {
+                  id: uploaded.id != null ? String(uploaded.id) : null,
+                  name: file.name.slice(0, 140),
+                  size: typeof uploaded.size === "number" ? uploaded.size : file.size,
+                  url: safeFileUrl(uploaded.url),
+                  expiryTime: uploaded.expiryTime != null ? uploaded.expiryTime : null
+                },
+                lastFolio
+              );
+            } else if (xhr.status === 413) {
+              showUploadError(file, "El servidor rechazó el archivo por tamaño.");
+            } else {
+              showUploadError(file, "El servicio de archivos temporales respondió con un error" +
+                (xhr.status ? " (" + xhr.status + ")" : "") + ".");
+            }
+          };
+          xhr.onerror = function () {
+            activeXhr = null;
+            showUploadError(file, "Falló la conexión con el servicio de archivos temporales (puede ser tu internet o un bloqueo del navegador).");
+          };
+          xhr.ontimeout = function () {
+            activeXhr = null;
+            showUploadError(file, "La subida tardó demasiado y se canceló. Revisa tu conexión e inténtalo otra vez.");
+          };
+          xhr.onabort = function () {
+            activeXhr = null;
+            uploading = false;
+            attachEl.disabled = false;
+            setUploadPanel("");
+          };
+          xhr.send(form);
+        }
+
+        /* ===== Botones «Pedir» de los servicios ===== */
+        document.querySelectorAll(".btn-ask").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            tramiteEl.value = btn.getAttribute("data-tramite");
+            saveProfile();
+            if (!mensajeEl.value.trim()) {
+              mensajeEl.value = btn.getAttribute("data-prefill") || "";
+              autogrow();
+              sendEl.disabled = !mensajeEl.value.trim();
+            }
+            document.getElementById("chat").scrollIntoView({ behavior: "smooth", block: "start" });
+            setTimeout(function () {
+              (nombreEl.value.trim() ? mensajeEl : nombreEl).focus({ preventScroll: true });
+            }, 450);
+          });
+        });
+
+        /* ===== Borrar conversación (teléfono compartido) ===== */
+        var clearBtn = $("btn-clear");
+        var clearArmed = false, clearTimer = null;
+        clearBtn.addEventListener("click", function () {
+          if (!clearArmed) {
+            clearArmed = true;
+            clearBtn.textContent = "¿Seguro? Toca otra vez para borrar";
+            clearBtn.className = "btn-clear confirm";
+            clearTimer = setTimeout(function () {
+              clearArmed = false;
+              clearBtn.textContent = "Borrar conversación de este teléfono";
+              clearBtn.className = "btn-clear";
+            }, 4000);
+            return;
+          }
+          clearTimeout(clearTimer);
+          clearArmed = false;
+          clearBtn.textContent = "Borrar conversación de este teléfono";
+          clearBtn.className = "btn-clear";
+          messages = [];
+          lastFolio = null;
+          store.del("pedidos.msgs.v1");
+          saveProfile();
+          sid = "c" + randomHex(10);
+          store.set("pedidos.sid.v1", sid);
+          ariasState = "unknown";
+          renderMessages(true);
+          generation++;
+          clearTimers();
+          endClient();
+          startConnection();
+        });
+
+        /* ===== Botón flotante: visible fuera del hero y del chat ===== */
+        var fab = $("fab");
+        fab.addEventListener("click", function () {
+          document.getElementById("chat").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        if ("IntersectionObserver" in window) {
+          var heroVisible = true, chatVisible = false;
+          function syncFab() { fab.hidden = heroVisible || chatVisible; }
+          new IntersectionObserver(function (entries) {
+            heroVisible = entries[0].isIntersecting; syncFab();
+          }, { threshold: 0.15 }).observe(document.querySelector(".hero"));
+          new IntersectionObserver(function (entries) {
+            chatVisible = entries[0].isIntersecting; syncFab();
+          }, { threshold: 0.12 }).observe(document.getElementById("chat"));
+        }
+
+        window.addEventListener("online", function () {
+          if (connState !== "online" && window.mqtt) connectBroker(brokerIdx);
+        });
+
+        renderMessages(true);
+        updateStatusUI();
+        startConnection();
+      })();
+    </script>
+  </body>
+</html>
